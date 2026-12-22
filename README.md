@@ -38,7 +38,7 @@ Le fichier `.env.local` est ignoré par Git : il ne doit pas être envoyé sur G
 
 Projet Supabase : `absvkqalnldljcmsrfgq`.
 
-Tables : `profiles`, `services`, `service_images`, `service_requests`, `messages` et `reviews`.
+Tables : `profiles`, `profile_private`, `services`, `service_images`, `service_requests`, `messages` et `reviews`.
 
 Les tables exposées utilisent la sécurité RLS. Les photos des annonces sont stockées dans le bucket public `service-photos`, les photos de profil dans `avatars`. Les règles d'upload limitent chaque utilisateur à son propre dossier. Les messages et demandes ne sont visibles que par leurs participants.
 
