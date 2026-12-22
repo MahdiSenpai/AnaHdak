@@ -1,43 +1,67 @@
 # AnaHdak
 
-**Des compétences près de chez vous.** Une marketplace locale qui met en relation les personnes qui proposent des services et celles qui en ont besoin. Lancement au Maroc, architecture pensée pour une future ouverture en France.
+**Des compétences près de chez vous.** Une marketplace de services locaux, lancée au Maroc et conçue pour une future ouverture en France.
 
-## Démarrer
-```bash
-npm install
-npm run dev
+## Démarrer en local
+
+Prérequis : Node.js 20 ou plus récent.
+
+1. Cloner le dépôt et ouvrir le dossier `AnaHdak` dans VS Code.
+2. À la racine du projet (au même niveau que `package.json`), copier `.env.example` vers `.env.local`.
+3. Installer les dépendances : `npm install`.
+4. Lancer le serveur : `npm run dev`.
+5. Ouvrir l'adresse locale affichée dans le terminal (généralement `http://localhost:5173`).
+
+Sous Windows PowerShell :
+```powershell
+Copy-Item .env.example .env.local
 ```
 
-## Stack
-- React + TypeScript + Vite
-- CSS responsive avec composants accessibles
-- Lucide React pour les icônes
+Les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` sont déjà indiquées dans `.env.example`. Si tu modifies la clé dans Supabase, remplace uniquement la valeur de la clé publishable. **Ne mets jamais une clé `service_role` ou une clé secrète dans le frontend.**
 
-## MVP — état actuel
-- Interface de découverte avec recherche, filtres par catégorie, ville et budget
-- Fiches prestataires et détail des annonces
-- Formulaire de connexion / inscription (prototype UI)
-- Publication d'une annonce (stockage local dans le navigateur)
-- Demande de contact et espace tableau de bord (données de démonstration + stockage local)
-- Bascule FR / AR et mise en page RTL pour l'arabe
+Le fichier `.env.local` est ignoré par Git : il ne doit pas être envoyé sur GitHub.
 
-## Important — limites de cette première version
-Cette livraison est un **prototype frontend fonctionnel**. L'authentification, les comptes, les photos hébergées, la messagerie entre utilisateurs et les avis ne sont pas encore reliés à un backend. Les données créées sont conservées uniquement dans le navigateur via localStorage et ne sont pas partagées entre appareils. Avant une mise en production, il faudra connecter une API/base de données, sécuriser les accès, gérer l'upload d'images et modérer les annonces.
+## Fonctionnalités reliées à Supabase
 
-## Prochaines étapes
-1. Backend et authentification (Supabase ou API dédiée)
-2. Base de données : utilisateurs, profils, services, demandes, conversations, avis
-3. Stockage sécurisé des photos
-4. Vérification des prestataires et signalement/modération
-5. Déploiement et tests utilisateurs au Maroc
+- Inscription, connexion et déconnexion par Supabase Auth.
+- Création et consultation des annonces.
+- Téléversement de jusqu'à 5 photos par annonce (JPG, PNG, WebP, 5 Mo par photo).
+- Affichage des photos des annonces et des avatars prestataires.
+- Modification du profil : nom, téléphone, ville, présentation et photo.
+- Création et suivi des demandes de service.
+- Acceptation, refus, annulation et clôture d'une demande avec transitions contrôlées côté base.
+- Messagerie entre les deux participants d'une demande, avec mise à jour en temps réel.
+- Avis et notes après clôture d'une prestation.
+- Interface française et arabe avec prise en charge RTL.
 
+## Base de données et sécurité
 
-## Configuration Supabase
+Projet Supabase : `absvkqalnldljcmsrfgq`.
 
-L'application utilise Supabase pour l'authentification et les données du marketplace.
+Tables : `profiles`, `services`, `service_images`, `service_requests`, `messages` et `reviews`.
 
-1. Copier `.env.example` vers `.env.local`.
-2. Renseigner `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` depuis le projet Supabase (clé **publishable**, jamais la clé `service_role`).
-3. Installer les dépendances avec `npm install`, puis lancer `npm run dev`.
+Les tables exposées utilisent la sécurité RLS. Les photos des annonces sont stockées dans le bucket public `service-photos`, les photos de profil dans `avatars`. Les règles d'upload limitent chaque utilisateur à son propre dossier. Les messages et demandes ne sont visibles que par leurs participants.
 
-Le schéma de base est géré par les migrations Supabase. Les tables principales sont `profiles`, `services`, `service_images`, `service_requests`, `messages` et `reviews`. Les règles RLS protègent les opérations privées.
+## Configuration du déploiement
+
+Sur l'hébergeur (Vercel, Netlify ou autre), ajouter dans les variables d'environnement de production :
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Puis relancer un déploiement. Ne pas déposer le fichier `.env.local` dans le dépôt.
+
+## Parcours de test manuel
+
+Utiliser deux adresses e-mail distinctes pour simuler un client et un prestataire :
+
+1. Créer un compte prestataire et compléter son profil.
+2. Publier un service avec plusieurs photos, puis vérifier leur affichage dans les annonces.
+3. Créer un second compte client.
+4. Depuis le compte client, envoyer une demande sur le service.
+5. Ouvrir les deux sessions dans deux navigateurs différents et vérifier l'échange de messages en temps réel.
+6. Depuis le compte prestataire, accepter puis clôturer la demande.
+7. Depuis le compte client, publier une note et un avis.
+8. Vérifier que la note moyenne est mise à jour et que le profil peut être modifié.
+
+Les étapes ci-dessus sont des tests manuels à effectuer avec de vrais comptes. La compilation est contrôlée séparément par GitHub Actions.
