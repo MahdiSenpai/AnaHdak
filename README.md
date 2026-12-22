@@ -30,3 +30,14 @@ Cette livraison est un **prototype frontend fonctionnel**. L'authentification, l
 3. Stockage sécurisé des photos
 4. Vérification des prestataires et signalement/modération
 5. Déploiement et tests utilisateurs au Maroc
+
+
+## Configuration Supabase
+
+L'application utilise Supabase pour l'authentification et les données du marketplace.
+
+1. Copier `.env.example` vers `.env.local`.
+2. Renseigner `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` depuis le projet Supabase (clé **publishable**, jamais la clé `service_role`).
+3. Installer les dépendances avec `npm install`, puis lancer `npm run dev`.
+
+Le schéma de base est géré par les migrations Supabase. Les tables principales sont `profiles`, `services`, `service_images`, `service_requests`, `messages` et `reviews`. Les règles RLS protègent les opérations privées.
