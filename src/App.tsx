@@ -49,9 +49,12 @@ export default function App(){
  }
  async function openAccount(){
   if(!user)return;
-  const {data,error}=await supabase.from('profiles').select('full_name,phone,city,bio').eq('id',user.id).single();
-  if(error){notify(error.message);return;}
-  setProfileForm({full_name:data.full_name||'',phone:data.phone||'',city:data.city||'',bio:data.bio||''});
+  const [{data,error},{data:privateData, error:privateError}]=await Promise.all([
+   supabase.from('profiles').select('full_name,city,bio').eq('id',user.id).single(),
+   supabase.from('profile_private').select('phone').eq('user_id',user.id).maybeSingle()
+  ]);
+  if(error||privateError){notify(error?.message||privateError?.message||'Impossible de charger le profil.');return;}
+  setProfileForm({full_name:data.full_name||'',phone:privateData?.phone||'',city:data.city||'',bio:data.bio||''});
   setAvatarFile(null);setModal('account');
  }
  async function submitProfile(e:FormEvent){
@@ -64,8 +67,10 @@ export default function App(){
     const {error:uploadError}=await supabase.storage.from('avatars').upload(path,avatarFile,{contentType:avatarFile.type,upsert:false});
     if(uploadError)throw uploadError;avatarPath=path;
    }
-   const {error}=await supabase.from('profiles').update({...profileForm,avatar_url:avatarPath}).eq('id',user.id);
+   const {error}=await supabase.from('profiles').update({full_name:profileForm.full_name,city:profileForm.city,bio:profileForm.bio,avatar_url:avatarPath}).eq('id',user.id);
    if(error)throw error;
+   const {error:privateError}=await supabase.from('profile_private').upsert({user_id:user.id,phone:profileForm.phone||null});
+   if(privateError)throw privateError;
    setUser({...user,name:profileForm.full_name,avatarPath});setModal(null);notify('Profil mis à jour.');await loadServices();
   }catch(error){notify(error instanceof Error?error.message:'Mise à jour impossible.');}
  }
