@@ -97,9 +97,12 @@ export default function App(){
  }
  useEffect(()=>{
   if(!activeRequestId||modal!=='conversation')return;
+  const currentUser=user;
+  const currentRequest=selectedRequest;
   const channel=supabase.channel('conversation-'+activeRequestId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'request_id=eq.'+activeRequestId},(payload)=>{
    const row=payload.new as any;
-   setMessages(current=>current.some(m=>m.id===row.id)?current:[...current,{...row,name:row.sender_id===user?.id?user.name:(selectedRequest?.requesterId===row.sender_id?selectedRequest.requesterName:selectedRequest?.providerName||'Utilisateur')}]);
+   const senderName=row.sender_id===currentUser?.id?(currentUser?.name||'Vous'):currentRequest&&currentRequest.requesterId===row.sender_id?currentRequest.requesterName:currentRequest?.providerName||'Utilisateur';
+   setMessages(current=>current.some(m=>m.id===row.id)?current:[...current,{...row,name:senderName}]);
   }).subscribe();
   return()=>{supabase.removeChannel(channel);};
  },[activeRequestId,modal,user?.id,user?.name,selectedRequest]);
