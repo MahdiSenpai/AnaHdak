@@ -28,7 +28,82 @@ export default function App(){
  useEffect(()=>{loadServices();},[]);
  useEffect(()=>{supabase.auth.getSession().then(async({data})=>{const current=data.session?.user;if(current){const {data:profile}=await supabase.from('profiles').select('full_name,role,avatar_url').eq('id',current.id).maybeSingle();setUser({id:current.id,name:profile?.full_name||current.email?.split('@')[0]||'Utilisateur',role:profile?.role||'client',avatarPath:profile?.avatar_url});}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(!session){setUser(null);return;}setTimeout(async()=>{const {data:profile}=await supabase.from('profiles').select('full_name,role,avatar_url').eq('id',session.user.id).maybeSingle();setUser({id:session.user.id,name:profile?.full_name||session.user.email?.split('@')[0]||'Utilisateur',role:profile?.role||'client',avatarPath:profile?.avatar_url});},0);});return()=>subscription.unsubscribe();},[]);
 
- const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(''),3000)};
+
+ const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(''),3500)};
+ async function loadServices(){
+  setLoadingServices(true);
+  const {data,error}=await supabase.from('services').select('id,provider_id,title,description,category,city,price,price_unit,status,profiles!services_provider_id_fkey(full_name,avatar_url),service_images(storage_path),reviews(rating)').eq('status','published').order('created_at',{ascending:false});
+  if(error){console.error(error);notify('Impossible de charger les services.');setLoadingServices(false);return;}
+  setServices((data||[]).map((row:any)=>{
+   const ratings=(row.reviews||[]).map((r:any)=>Number(r.rating));
+   const avatarPath=row.profiles?.avatar_url;
+   return {id:row.id,providerId:row.provider_id,title:row.title,description:row.description,category:row.category,city:row.city,price:Number(row.price),unit:row.price_unit,name:row.profiles?.full_name||'Prestataire',initials:(row.profiles?.full_name||'P').slice(0,2).toUpperCase(),rating:ratings.length?ratings.reduce((a:number,b:number)=>a+b,0)/ratings.length:0,reviews:ratings.length,color:row.category==='Mécanique'?'peach':row.category==='Déménagement'?'blue':'green',images:(row.service_images||[]).map((img:any)=>supabase.storage.from('service-photos').getPublicUrl(img.storage_path).data.publicUrl),avatarUrl:avatarPath?supabase.storage.from('avatars').getPublicUrl(avatarPath).data.publicUrl:undefined};
+  }));
+  setLoadingServices(false);
+ }
+ async function loadRequests(){
+  if(!user)return;
+  const {data,error}=await supabase.from('service_requests').select('id,service_id,requester_id,provider_id,message,status,created_at,service:services(title),requester:profiles!service_requests_requester_id_fkey(full_name),provider:profiles!service_requests_provider_id_fkey(full_name),reviews(id)').or('provider_id.eq.'+user.id+',requester_id.eq.'+user.id).order('created_at',{ascending:false});
+  if(error){console.error(error);notify('Impossible de charger les demandes.');return;}
+  setRequests((data||[]).map((r:any)=>({id:r.id,serviceId:r.service_id,requesterId:r.requester_id,providerId:r.provider_id,service:r.service?.title||'Service',message:r.message,status:r.status,requesterName:r.requester?.full_name||'Client',providerName:r.provider?.full_name||'Prestataire',hasReview:(r.reviews||[]).length>0,createdAt:r.created_at})));
+ }
+ async function openAccount(){
+  if(!user)return;
+  const {data,error}=await supabase.from('profiles').select('full_name,phone,city,bio').eq('id',user.id).single();
+  if(error){notify(error.message);return;}
+  setProfileForm({full_name:data.full_name||'',phone:data.phone||'',city:data.city||'',bio:data.bio||''});
+  setAvatarFile(null);setModal('account');
+ }
+ async function submitProfile(e:FormEvent){
+  e.preventDefault();if(!user)return;
+  try{
+   let avatarPath=user.avatarPath||null;
+   if(avatarFile){
+    if(!['image/jpeg','image/png','image/webp'].includes(avatarFile.type)||avatarFile.size>3*1024*1024)throw new Error('Photo invalide : JPG, PNG ou WebP, 3 Mo maximum.');
+    const path=user.id+'/'+crypto.randomUUID()+'-'+avatarFile.name.replace(/[^a-zA-Z0-9._-]/g,'-');
+    const {error:uploadError}=await supabase.storage.from('avatars').upload(path,avatarFile,{contentType:avatarFile.type,upsert:false});
+    if(uploadError)throw uploadError;avatarPath=path;
+   }
+   const {error}=await supabase.from('profiles').update({...profileForm,avatar_url:avatarPath}).eq('id',user.id);
+   if(error)throw error;
+   setUser({...user,name:profileForm.full_name,avatarPath});setModal(null);notify('Profil mis à jour.');await loadServices();
+  }catch(error){notify(error instanceof Error?error.message:'Mise à jour impossible.');}
+ }
+ async function openConversation(r:RequestItem){
+  setSelectedRequest(r);setActiveRequestId(r.id);setMessages([]);setMessageDraft('');setModal('conversation');
+  const {data,error}=await supabase.from('messages').select('id,request_id,sender_id,body,created_at,profiles!messages_sender_id_fkey(full_name)').eq('request_id',r.id).order('created_at',{ascending:true});
+  if(error){notify(error.message);return;}
+  setMessages((data||[]).map((m:any)=>({...m,name:m.profiles?.full_name||'Utilisateur'})));
+ }
+ async function sendMessage(e:FormEvent){
+  e.preventDefault();if(!user||!activeRequestId||!messageDraft.trim())return;
+  const body=messageDraft.trim();
+  const {data,error}=await supabase.from('messages').insert({request_id:activeRequestId,sender_id:user.id,body}).select('id,request_id,sender_id,body,created_at').single();
+  if(error){notify(error.message);return;}
+  setMessages(current=>current.some(m=>m.id===data.id)?current:[...current,{...data,name:user.name}]);setMessageDraft('');
+ }
+ async function updateRequestStatus(r:RequestItem,status:'accepted'|'declined'|'completed'|'cancelled'){
+  const {error}=await supabase.from('service_requests').update({status}).eq('id',r.id);
+  if(error){notify(error.message);return;}
+  notify(status==='accepted'?'Demande acceptée.':status==='declined'?'Demande refusée.':status==='completed'?'Prestation clôturée.':'Demande annulée.');
+  await loadRequests();
+ }
+ function openReview(r:RequestItem){setSelectedRequest(r);setReviewForm({rating:5,comment:''});setModal('review');}
+ async function submitReview(e:FormEvent){
+  e.preventDefault();if(!user||!selectedRequest)return;
+  const {error}=await supabase.from('reviews').insert({service_id:selectedRequest.serviceId,request_id:selectedRequest.id,author_id:user.id,provider_id:selectedRequest.providerId,rating:reviewForm.rating,comment:reviewForm.comment.trim()||null});
+  if(error){notify(error.message);return;}
+  setModal(null);notify('Merci pour votre évaluation !');await Promise.all([loadServices(),loadRequests()]);
+ }
+ useEffect(()=>{
+  if(!activeRequestId||modal!=='conversation')return;
+  const channel=supabase.channel('conversation-'+activeRequestId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'request_id=eq.'+activeRequestId},(payload)=>{
+   const row=payload.new as any;
+   setMessages(current=>current.some(m=>m.id===row.id)?current:[...current,{...row,name:row.sender_id===user?.id?user.name:(selectedRequest?.requesterId===row.sender_id?selectedRequest.requesterName:selectedRequest?.providerName||'Utilisateur')}]);
+  }).subscribe();
+  return()=>{supabase.removeChannel(channel);};
+ },[activeRequestId,modal,user?.id,user?.name,selectedRequest]);
+
  const searchNow=()=>setPage('results');
  const openService=(s:Service,kind:'profile'|'contact')=>{setSelected(s);if(kind==='contact'&&!user){setAuthMode('signup');setModal('login');notify('Connectez-vous pour contacter ce prestataire.');}else setModal(kind)};
  const submitAuth=async(e:FormEvent)=>{e.preventDefault();try{if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email:auth.email,password:auth.password,options:{data:{full_name:auth.name,role:auth.role}}});if(error)throw error;if(data.session){setModal(null);notify('Compte créé et connecté.');}else{setModal(null);notify('Compte créé. Vérifiez votre e-mail pour confirmer votre inscription.');}}else{const {error}=await supabase.auth.signInWithPassword({email:auth.email,password:auth.password});if(error)throw error;setModal(null);notify('Connexion réussie.');}}catch(error){notify(error instanceof Error?error.message:'Une erreur est survenue.');}};
