@@ -101,6 +101,15 @@ export default function App(){
   setModal(null);notify('Merci pour votre évaluation !');await Promise.all([loadServices(),loadRequests()]);
  }
  useEffect(()=>{
+  if(!user?.id)return;
+  const uid=user.id;
+  const channel=supabase.channel('requests-'+uid)
+   .on('postgres_changes',{event:'*',schema:'public',table:'service_requests',filter:'requester_id=eq.'+uid},()=>{loadRequests();})
+   .on('postgres_changes',{event:'*',schema:'public',table:'service_requests',filter:'provider_id=eq.'+uid},()=>{loadRequests();})
+   .subscribe();
+  return()=>{supabase.removeChannel(channel);};
+ },[user?.id]);
+ useEffect(()=>{
   if(!activeRequestId||modal!=='conversation')return;
   const currentUser=user;
   const currentRequest=selectedRequest;
