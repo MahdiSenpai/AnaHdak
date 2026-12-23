@@ -93,9 +93,18 @@ export default function App(){
  async function sendMessage(e:FormEvent){
   e.preventDefault();if(!user||!activeRequestId||!messageDraft.trim())return;
   const body=messageDraft.trim();
-  const {data,error}=await supabase.from('messages').insert({request_id:activeRequestId,sender_id:user.id,body}).select('id,request_id,sender_id,body,created_at').single();
-  if(error){notify(error.message);return;}
-  setMessages(current=>current.some(m=>m.id===data.id)?current:[...current,{...data,name:user.name}]);setMessageDraft('');await loadRequests();
+  const {data,error}=await supabase.rpc('send_message_moderated',{p_request_id:activeRequestId,p_body:body});
+  if(error){notify('Impossible de vérifier ce message. Réessayez.');return;}
+  if(!data?.ok){
+   if(data?.code==='profanity_detected'){notify(`⚠️ Message bloqué : terme interdit. Avertissement ${data.warning_count}/20.`);}
+   else if(data?.code==='account_blocked'){notify('Compte bloqué après 20 avertissements. Contactez le support AnaHdak.');}
+   else notify(data?.code==='not_allowed'?'Vous ne pouvez pas écrire dans cette conversation.':'Message non envoyé.');
+   if(data?.warning_count>=20)notify('Compte bloqué après 20 avertissements. Contactez le support AnaHdak.');
+   return;
+  }
+  const {data:message,error:messageError}=await supabase.from('messages').select('id,request_id,sender_id,body,created_at').eq('id',data.message_id).single();
+  if(messageError||!message){notify('Message envoyé, mais actualisation impossible.');return;}
+  setMessages(current=>current.some(m=>m.id===message.id)?current:[...current,{...message,name:user.name}]);setMessageDraft('');await loadRequests();
  }
  async function updateRequestStatus(r:RequestItem,status:'accepted'|'declined'|'completed'|'cancelled'){
   const {error}=await supabase.from('service_requests').update({status}).eq('id',r.id);
