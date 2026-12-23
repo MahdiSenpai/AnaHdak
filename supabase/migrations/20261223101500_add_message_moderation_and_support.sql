@@ -73,7 +73,7 @@ begin
   v_normalized := translate(v_normalized,'àáâäãåèéêëìíîïòóôöõùúûüçñ','aaaaaaeeeeiiiiooooouuuucn');
   v_normalized := regexp_replace(v_normalized,'[^[:alnum:]ء-ي]+',' ','g');
   foreach v_term in array v_terms loop
-    if position(v_term in v_normalized)>0 then
+    if position(' ' || v_term || ' ' in ' ' || v_normalized || ' ') > 0 then
       update public.account_moderation
       set warning_count=warning_count+1,
           is_blocked=(warning_count+1>=20),
