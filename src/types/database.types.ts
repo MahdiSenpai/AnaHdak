@@ -14,6 +14,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      notifications: {
+        Row: { body: string; created_at: string; data: Json; id: string; read_at: string | null; title: string; type: string; user_id: string }
+        Insert: { body: string; created_at?: string; data?: Json; id?: string; read_at?: string | null; title: string; type: string; user_id: string }
+        Update: { body?: string; created_at?: string; data?: Json; id?: string; read_at?: string | null; title?: string; type?: string; user_id?: string }
+        Relationships: []
+      }
+      saved_search_alerts: {
+        Row: { category: string | null; city: string | null; created_at: string; id: string; is_active: boolean; keyword: string | null; max_price: number | null; name: string; updated_at: string; user_id: string }
+        Insert: { category?: string | null; city?: string | null; created_at?: string; id?: string; is_active?: boolean; keyword?: string | null; max_price?: number | null; name: string; updated_at?: string; user_id: string }
+        Update: { category?: string | null; city?: string | null; created_at?: string; id?: string; is_active?: boolean; keyword?: string | null; max_price?: number | null; name?: string; updated_at?: string; user_id?: string }
+        Relationships: []
+      }
       messages: {
         Row: {
           body: string
