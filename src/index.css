@@ -149,3 +149,27 @@
 .legal-consent input[type=checkbox]{width:16px!important;height:16px;flex:0 0 16px;margin:1px 0 0;padding:0!important;accent-color:#718b3d}
 .legal-consent button{border:0;background:none;padding:0;color:#718b3d;text-decoration:underline;font-size:inherit;font-weight:700}
 @media(max-width:650px){.modal:has(.legal-content){padding:25px 19px}.legal-tabs{gap:5px}.legal-tabs button{padding:7px 9px;font-size:9px}.footer-links button{font-size:11px}}
+
+/* About page */
+.about-page{color:var(--ink);background:#fbfcf9;min-height:65vh}
+.about-hero{background:#edf2e7;padding:38px max(7vw,24px) 64px}
+.about-back{display:block;border:0;background:transparent;color:#65745b;padding:0;margin:0 0 48px;font-size:11px;font-weight:750;cursor:pointer}
+.about-hero>.kicker,.about-intro>.kicker,.about-promise>.kicker{display:block;color:#778b5a;font-size:9px;font-weight:850;letter-spacing:2px;margin-bottom:15px}
+.about-hero h1{font-family:Manrope,sans-serif;font-size:clamp(42px,6vw,70px);line-height:1.05;letter-spacing:-3px;color:#263126;margin:0 0 20px;max-width:850px}
+.about-hero h1 em{font-family:var(--serif);font-weight:500;color:#78944b}
+.about-hero>p{max-width:650px;color:#667361;font-size:14px;line-height:1.9;margin:0}
+.about-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:25px}
+.about-content{max-width:1180px;margin:0 auto;padding:65px 28px 55px}
+.about-intro{max-width:760px;margin-bottom:30px}
+.about-intro h2,.about-promise h2{font-family:Manrope,sans-serif;font-size:clamp(27px,4vw,40px);letter-spacing:-1.5px;line-height:1.15;margin:0 0 15px;color:#293429}
+.about-intro p,.about-promise p{font-size:13px;line-height:1.9;color:#737e70;max-width:760px}
+.about-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.about-cards article{background:#fff;border:1px solid #e7ece2;border-radius:13px;padding:22px;min-height:170px}
+.about-cards article>span{color:#879d55;font-size:11px;font-weight:850;letter-spacing:1px}
+.about-cards h3{font-size:15px;margin:17px 0 8px;color:#303b2e}
+.about-cards p{font-size:12px;line-height:1.8;color:#7b8577;margin:0}
+.about-promise{background:#263126;color:#fff;padding:48px max(7vw,24px);text-align:center}
+.about-promise>.kicker{color:#c5d59b}
+.about-promise h2{color:#fff}
+.about-promise p{color:#d0d8ca;margin:0 auto 22px}
+@media(max-width:700px){.about-hero{padding:28px 20px 45px}.about-back{margin-bottom:38px}.about-hero h1{font-size:43px;letter-spacing:-2px}.about-content{padding:45px 20px}.about-cards{grid-template-columns:1fr}.about-cards article{min-height:0}.about-promise{padding:42px 22px}}
