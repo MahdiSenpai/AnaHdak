@@ -97,14 +97,15 @@ export default function App(){
   const body=messageDraft.trim();
   const {data,error}=await supabase.rpc('send_message_moderated',{p_request_id:activeRequestId,p_body:body});
   if(error){notify('Impossible de vérifier ce message. Réessayez.');return;}
-  if(!data?.ok){
-   if(data?.code==='profanity_detected'){notify('⚠️ Message non envoyé : il contient un terme interdit. Merci de respecter les autres utilisateurs. Un avertissement a été ajouté à votre compte.');}
-   else if(data?.code==='account_blocked'){notify('Compte bloqué après 20 avertissements. Contactez le support AnaHdak.');}
-   else notify(data?.code==='not_allowed'?'Vous ne pouvez pas écrire dans cette conversation.':'Message non envoyé.');
-   if(data?.warning_count>=20)notify('Compte bloqué après 20 avertissements. Contactez le support AnaHdak.');
+  const result=data as {ok?:boolean;code?:string;warning_count?:number;message_id?:string}|null;
+  if(!result?.ok){
+   if(result?.code==='profanity_detected'){notify('⚠️ Message non envoyé : il contient un terme interdit. Merci de respecter les autres utilisateurs. Un avertissement a été ajouté à votre compte.');}
+   else if(result?.code==='account_blocked'){notify('Compte bloqué après 20 avertissements. Contactez le support AnaHdak.');}
+   else notify(result?.code==='not_allowed'?'Vous ne pouvez pas écrire dans cette conversation.':'Message non envoyé.');
+   if((result?.warning_count||0)>=20)notify('Compte bloqué après 20 avertissements. Contactez le support AnaHdak.');
    return;
   }
-  const {data:message,error:messageError}=await supabase.from('messages').select('id,request_id,sender_id,body,created_at').eq('id',data.message_id).single();
+  const {data:message,error:messageError}=await supabase.from('messages').select('id,request_id,sender_id,body,created_at').eq('id',result.message_id!).single();
   if(messageError||!message){notify('Message envoyé, mais actualisation impossible.');return;}
   setMessages(current=>current.some(m=>m.id===message.id)?current:[...current,{...message,name:user.name}]);setMessageDraft('');await loadRequests();
  }
