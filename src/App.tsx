@@ -8,7 +8,29 @@ type AppUser = { id:string; name:string; role:string; avatarPath?:string|null };
 type RequestItem = { id:string; serviceId:string; providerId:string; requesterId:string; service:string; message:string; status:string; requesterName:string; providerName:string; hasReview:boolean; createdAt:string; latestMessage:string; latestAt:string; unreadCount:number };
 const initialServices:Service[] = [];
 const categories = [
- {name:'Mécanique',icon:Wrench,tint:'peach'}, {name:'Plomberie',icon:Droplets,tint:'blue'}, {name:'Réparation informatique',icon:Monitor,tint:'lilac'}, {name:'Réparation consoles de jeux',icon:Gamepad2,tint:'peach'}, {name:'Réparation électroménager',icon:Refrigerator,tint:'yellow'}, {name:'Jardinage',icon:Trees,tint:'green'}, {name:'Déménagement',icon:Truck,tint:'blue'}, {name:'Peinture & rénovation',icon:Paintbrush,tint:'yellow'}, {name:'Maison & entretien',icon:House,tint:'green'}, {name:'Cuisine',icon:ChefHat,tint:'peach'}, {name:'Cours & formation',icon:GraduationCap,tint:'lilac'}, {name:'Sport & coaching',icon:Dumbbell,tint:'blue'}, {name:'Bricolage',icon:Wrench,tint:'green'}
+ {name:'Mécanique',icon:Wrench,tint:'peach'},
+ {name:'Plomberie',icon:Droplets,tint:'blue'},
+ {name:'Électricité',icon:Zap,tint:'yellow'},
+ {name:'Climatisation',icon:Wind,tint:'blue'},
+ {name:'Peinture & rénovation',icon:Paintbrush,tint:'yellow'},
+ {name:'Bricolage',icon:Hammer,tint:'green'},
+ {name:'Montage de meubles',icon:House,tint:'green'},
+ {name:'Ménage de maison',icon:Sparkles,tint:'blue'},
+ {name:'Nettoyage professionnel',icon:Sparkles,tint:'blue'},
+ {name:'Repassage & blanchisserie',icon:Shirt,tint:'lilac'},
+ {name:'Jardinage',icon:Trees,tint:'green'},
+ {name:'Déménagement',icon:Truck,tint:'blue'},
+ {name:'Lavage automobile',icon:Car,tint:'peach'},
+ {name:'Réparation informatique',icon:Monitor,tint:'lilac'},
+ {name:'Réparation de téléphones',icon:Smartphone,tint:'lilac'},
+ {name:'Réparation consoles de jeux',icon:Gamepad2,tint:'peach'},
+ {name:'Réparation électroménager',icon:Refrigerator,tint:'yellow'},
+ {name:'Photographie & vidéo',icon:Camera,tint:'lilac'},
+ {name:'Design graphique',icon:Palette,tint:'peach'},
+ {name:'Cours particuliers',icon:GraduationCap,tint:'lilac'},
+ {name:'Traduction & rédaction',icon:Languages,tint:'blue'},
+ {name:'Cuisine à domicile',icon:ChefHat,tint:'peach'},
+ {name:'Sport & coaching',icon:Dumbbell,tint:'blue'}
 ];
 const cities = ['Toutes les villes','Casablanca','Rabat','Marrakech','Tanger','Agadir','Fès','Meknès','Oujda','Tétouan','Kénitra','Salé','Témara','Mohammédia','Skhirat','Bouskoura','Berrechid','El Jadida','Safi','Essaouira','Taroudant','Tiznit','Guelmim','Ouarzazate','Zagora','Tinghir','Errachidia','Midelt','Béni Mellal','Khouribga','Settat','Khémisset','Sidi Slimane','Sidi Kacem','Larache','Chefchaouen','Al Hoceïma','Nador','Berkane','Taourirt','Taza','Ifrane','Azrou','Dakhla','Laâyoune','Martil','Fnideq'];
 const copy = {
