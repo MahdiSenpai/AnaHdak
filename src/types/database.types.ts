@@ -56,13 +56,11 @@ export type Database = {
       }
       profile_private: {
         Row: {
-          phone: string | null
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
-          phone?: string | null
           updated_at?: string
           user_id: string
         }
