@@ -53,3 +53,27 @@
 .dashboard-tabs button{display:flex;align-items:center;gap:8px;padding:0 0 13px;border:0;border-bottom:2px solid transparent;background:transparent;color:#858f81;font-size:12px;cursor:pointer}
 .dashboard-tabs button.active{border-bottom-color:#839d4d;color:#35412e;font-weight:800}
 @media(max-width:700px){.request-card{flex-direction:column}.request-actions{max-width:none;justify-content:flex-start}.dashboard-actions{width:100%}.dashboard-actions button{flex:1}.profile-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Public provider profile */
+.modal:has(.provider-services){width:min(100%,680px)}
+.provider-bio{font-size:12px;line-height:1.85;color:#697466;background:#f7f9f4;border:1px solid #edf0e9;border-radius:11px;padding:14px 16px;margin:0 0 16px;white-space:pre-wrap}
+.provider-services,.provider-reviews{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.provider-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.provider-section-heading h3{font-size:14px;margin:0}
+.provider-section-heading>span{font-size:10px;color:#8a9385}
+.provider-service-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 13px;border:1px solid #edf0e9;border-radius:10px;margin-top:8px;background:#fbfcf9}
+.provider-service-row>div{min-width:0}
+.provider-service-row b{display:block;font-size:11px;color:#354032;line-height:1.45}
+.provider-service-row small{display:block;font-size:9px;color:#879083;margin-top:4px}
+.provider-service-row>strong{white-space:nowrap;font-size:12px;color:#354032}
+.provider-service-row>strong small{display:inline;font-weight:500}
+.provider-reviews .review-item{padding:12px 0;border-bottom:1px solid #f0f2ed}
+.review-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.review-heading b{font-size:11px}
+.review-heading span{display:flex;align-items:center;gap:4px;font-size:10px;color:#a48e42;font-weight:800}
+.provider-reviews .review-item>small{display:block;font-size:9px;color:#8a9385;margin-top:4px}
+.provider-reviews .review-item p{font-size:11px;line-height:1.65;color:#697466;margin:8px 0 0}
+.provider-featured-service{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+.provider-featured-service>p{font-size:11px;line-height:1.75;color:#697466}
+@media(max-width:700px){.modal:has(.provider-services){width:100%}.provider-service-row{align-items:flex-start}.provider-service-row>strong{font-size:11px}}
