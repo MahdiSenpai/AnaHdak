@@ -117,3 +117,17 @@
 .alert-create-form .form-row{display:flex;gap:8px;margin:0}
 .alert-create-form .button-primary{margin-top:3px;padding:11px}
 @media(max-width:700px){.notification-backdrop{padding:8px;inset:70px 0 0}.notification-panel{width:100%;max-height:calc(100vh - 85px)}.notification-trigger{width:35px;height:35px}.nav-actions{gap:7px}}
+
+
+/* Dedicated inbox */
+.inbox-list{display:flex;flex-direction:column;gap:9px;max-width:900px}
+.inbox-card{display:flex;align-items:center;gap:13px;width:100%;padding:15px 17px;text-align:left;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.inbox-card:hover{border-color:#b7c99b;background:#fbfcf8}
+.inbox-card.has-unread{background:#f8faf4;border-color:#dce8cd}
+.inbox-avatar{width:42px;height:42px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#eaf0df;color:#647d3e;font-weight:800}
+.inbox-content{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.inbox-topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inbox-topline b{font-size:12px}.inbox-topline time{font-size:9px;color:#899284;white-space:nowrap}
+.inbox-content strong{font-size:10px;color:#65715e}.inbox-content small{font-size:10px;color:#7e8878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox-unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#718e42;color:white;display:grid;place-items:center;font-size:9px;font-weight:800}
+@media(max-width:600px){.inbox-card{padding:12px}.inbox-avatar{width:36px;height:36px}}
