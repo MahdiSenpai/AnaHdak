@@ -129,7 +129,7 @@ export default function App(){
    const [profileResult,servicesResult,reviewsResult]=await Promise.all([
     supabase.from('profiles').select('full_name,city,bio,avatar_url').eq('id',s.providerId).maybeSingle(),
     supabase.from('services').select('id,provider_id,title,description,category,city,price,price_unit,service_images(storage_path),reviews(rating)').eq('provider_id',s.providerId).eq('status','published').order('created_at',{ascending:false}),
-    supabase.from('reviews').select('rating,comment,created_at,profiles!reviews_author_id_fkey(full_name),services!reviews_service_id_fkey(title)').eq('provider_id',s.providerId).order('created_at',{ascending:false}).limit(12)
+    supabase.from('reviews').select('rating,comment,created_at,profiles!reviews_author_id_fkey(full_name),services!reviews_service_id_fkey(title)').eq('provider_id',s.providerId).order('created_at',{ascending:false})
    ]);
    if(profileResult.error||servicesResult.error||reviewsResult.error){notify(profileResult.error?.message||servicesResult.error?.message||reviewsResult.error?.message||'Impossible de charger ce profil.');return;}
    const provider=profileResult.data;
