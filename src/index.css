@@ -131,3 +131,21 @@
 .inbox-content strong{font-size:10px;color:#65715e}.inbox-content small{font-size:10px;color:#7e8878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inbox-unread{min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#718e42;color:white;display:grid;place-items:center;font-size:9px;font-weight:800}
 @media(max-width:600px){.inbox-card{padding:12px}.inbox-avatar{width:36px;height:36px}}
+
+/* Legal information and intermediary disclosures */
+.footer-links button{border:0;background:none;padding:0;text-align:left;color:#778073;font:inherit;font-size:11px;cursor:pointer}
+.footer-links button:hover{color:#718b3d}
+.footer-legal-title{margin-top:7px}
+.legal-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 12px;margin:18px 0}
+.legal-tabs button{border:1px solid var(--line);border-radius:20px;background:#fff;padding:8px 12px;color:#66715f;font-size:10px;font-weight:700}
+.legal-tabs button.active{background:#263126;color:#fff;border-color:#263126}
+.legal-content{font-size:11px;line-height:1.8;color:#687264}
+.legal-content h2{font-size:23px;color:#263126;margin:10px 0 5px}
+.legal-content h3{font-size:12px;color:#364333;margin:19px 0 5px}
+.legal-content p{margin:0 0 9px}
+.legal-updated{font-size:9px;color:#899184;margin-bottom:16px!important}
+.modal:has(.legal-content){width:min(100%,760px);padding:32px;max-height:92vh}
+.legal-consent{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:9px!important;font-size:10px!important;line-height:1.6;font-weight:500!important}
+.legal-consent input[type=checkbox]{width:16px!important;height:16px;flex:0 0 16px;margin:1px 0 0;padding:0!important;accent-color:#718b3d}
+.legal-consent button{border:0;background:none;padding:0;color:#718b3d;text-decoration:underline;font-size:inherit;font-weight:700}
+@media(max-width:650px){.modal:has(.legal-content){padding:25px 19px}.legal-tabs{gap:5px}.legal-tabs button{padding:7px 9px;font-size:9px}.footer-links button{font-size:11px}}
