@@ -11,7 +11,7 @@ type Request={id:string;service_id:string;requester_id:string;provider_id:string
 type Review={id:string;service_id:string;request_id:string;author_id:string;provider_id:string;rating:number;comment:string|null;created_at:string;authorName?:string;providerName?:string;serviceTitle?:string};
 const db=supabase as any;
 const categories=[['account_blocked','Compte bloqué'],['report_user','Signaler un utilisateur'],['fraud','Fraude'],['payment','Paiement'],['service_issue','Problème de prestation'],['technical','Problème technique'],['other','Autre']];
-const statusLabels:Record<string,string>={open:'Ouvert',in_progress:'En cours',resolved:'Résolu',closed:'Fermé',pending:'En attente',accepted:'Acceptée',declined:'Refusée',completed:'Terminée',cancelled:'Annulée',draft:'Brouillon',published:'Publiée',paused:'En pause',closed:'Fermée'};
+const statusLabels:Record<string,string>={open:'Ouvert',in_progress:'En cours',resolved:'Résolu',pending:'En attente',accepted:'Acceptée',declined:'Refusée',completed:'Terminée',cancelled:'Annulée',draft:'Brouillon',published:'Publiée',paused:'En pause',closed:'Fermé / clôturée'};
 const dateLabel=(v:string)=>new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
 export default function SupportCenter({userId,isAdmin,onBack}:{userId:string;isAdmin:boolean;onBack:()=>void}){
  const [tickets,setTickets]=useState<Ticket[]>([]),[moderation,setModeration]=useState<Moderation[]>([]),[warnings,setWarnings]=useState<Warning[]>([]);
