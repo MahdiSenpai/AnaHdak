@@ -16,7 +16,6 @@ export default function SupportCenter({userId,isAdmin,onBack}:{userId:string;isA
   const [tickets,setTickets]=useState<Ticket[]>([]);
   const [moderation,setModeration]=useState<Moderation[]>([]);
   const [warnings,setWarnings]=useState<Warning[]>([]);
-  const [profiles,setProfiles]=useState<Record<string,string>>({});
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState('');
   const [error,setError]=useState('');
@@ -43,7 +42,6 @@ export default function SupportCenter({userId,isAdmin,onBack}:{userId:string;isA
     const ids=[...new Set([...ticketRows.map(x=>x.user_id),...moderationRows.map(x=>x.user_id),...warningRows.map(x=>x.user_id)])];
     let names:Record<string,string>={};
     if(ids.length){const p=await db.from('profiles').select('id,full_name').in('id',ids);if(!p.error)for(const row of p.data||[])names[row.id]=row.full_name||'Utilisateur';}
-    setProfiles(names);
     setTickets(ticketRows.map(x=>({...x,userName:names[x.user_id]||'Utilisateur'})));
     setModeration(moderationRows.map(x=>({...x,userName:names[x.user_id]||'Utilisateur'})));
     setWarnings(warningRows.map(x=>({...x,userName:names[x.user_id]||'Utilisateur'})));
